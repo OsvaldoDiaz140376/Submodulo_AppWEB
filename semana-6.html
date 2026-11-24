@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semana 6 · Flask en Colab: tu ERP en un servidor</title>
+<meta name="description" content="Infografía interactiva de la Semana 6: pasa el cursor o haz clic en cada ícono para leer qué harás en las 2 sesiones, cómo hacerlo y las pistas de tu reto R6.1 de Flask (rutas, plantillas, API con validación y página 404).">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#f3f5fa; --surface:#ffffff; --surface2:#f8f9fd; --ink:#1b2333; --muted:#566077; --line:#dce1ee;
+  --accent:#2f6fd6; --accent-ink:#ffffff;
+  --c1:#2f6fd6; --c2:#1f9d6b; --c3:#8a4fd0; --c4:#e0702a; --c5:#e0a100; --c6:#1f8fc9; --c7:#13a3a0;
+  --canvas:#101a2e;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d121c; --surface:#161d2b; --surface2:#1b2434; --ink:#e9edf7; --muted:#a6b0c5; --line:#2b3549;
+    --accent:#6c9cf0; --accent-ink:#0d121c;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:12px}
+body{margin:0; background:var(--canvas); color:#fff;
+  font-family:Calibri, Carlito, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size:17px; line-height:1.4; -webkit-text-size-adjust:100%}
+h1,h2,h3,h4,h5{line-height:1.2; margin:0}
+p{margin:0 0 .6em}
+code{font-family:ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace; font-size:.9em;
+  background:color-mix(in srgb, currentColor 12%, transparent); padding:.08em .35em; border-radius:6px; overflow-wrap:anywhere}
+pre{margin:.5em 0; padding:12px 14px; background:#101826; color:#e6edf7; border-radius:12px; overflow:auto; font-size:.9rem; line-height:1.5}
+pre code{background:none; padding:0; color:inherit; font-size:inherit; overflow-wrap:normal}
+button{font:inherit; color:inherit}
+.ico{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+.skip{position:absolute; left:-999px; top:8px; background:#fff; color:#111; padding:8px 14px; border-radius:8px; z-index:2000}
+.skip:focus{left:8px}
+
+/* ---------- Barra superior ---------- */
+.bar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center; padding:10px 14px 0}
+.tb{display:inline-flex; align-items:center; gap:7px; cursor:pointer; text-decoration:none; color:#fff; font-weight:700; font-size:.95rem;
+  padding:7px 14px; border-radius:999px; border:1.5px solid rgba(255,255,255,.35); background:rgba(255,255,255,.08)}
+.tb:hover{background:rgba(255,255,255,.18); border-color:#fff}
+.tb[hidden]{display:none}
+.tb.primary{background:#2f6fd6; border-color:#2f6fd6}
+.tb:focus-visible,.hot-btn:focus-visible,.btn:focus-visible,.v-nav button:focus-visible,.v-close:focus-visible,summary:focus-visible,.icon-btn:focus-visible,input:focus-visible{outline:3px solid #ffd54a; outline-offset:2px}
+.help{margin:8px auto 0; max-width:1100px; text-align:center; color:#c9d6f0; font-size:.98rem; padding:0 14px}
+.help b{color:#fff}
+
+/* ---------- Infografía (se escala con el ancho de la ventana, como una imagen) ---------- */
+.infog{font-size:clamp(12.5px, .944vw, 19px); line-height:1.28; padding:0 0 .8em}
+.p-title{padding:.6em 1.4em .5em; text-align:center; color:#fff}
+.p-title h1{font-size:2.35em; letter-spacing:-.01em}
+.p-title h1 span{color:#8fc0ff}
+.p-title p{margin:.1em 0 0; color:#b8c6e4; font-size:1em}
+.p-row{display:grid; grid-template-columns:repeat(7, 1fr); grid-template-rows:auto auto auto auto auto; column-gap:.55em; padding:0 .7em}
+.card{grid-row:span 5; display:grid; grid-template-rows:subgrid; grid-template-columns:100%; position:relative; border-radius:1em; overflow:hidden;
+  background:color-mix(in srgb, var(--c) 12%, #fff); color:#1b2333}
+.card-h{grid-row:1; display:flex; align-items:center; gap:.55em; padding:.55em .65em; background:var(--c); color:var(--on, #fff)}
+.card-h h3{font-size:1.12em; line-height:1.12; color:var(--on,#fff)}
+.num{flex:none; width:2em; height:2em; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:1.12em; background:#fff; color:var(--c)}
+.meta{display:flex; flex-wrap:wrap; gap:.3em; margin-top:.3em}
+.chip{display:inline-flex; font-size:.76em; font-weight:700; padding:0 .5em; border-radius:999px; background:rgba(255,255,255,.24); border:1px solid rgba(255,255,255,.6); color:var(--on,#fff)}
+.blk{display:flex; flex-direction:column; padding:.45em .6em .55em; border-top:1px dashed color-mix(in srgb, var(--c) 45%, #fff)}
+.blk.r2{grid-row:2} .blk.r3{grid-row:3} .blk.r4{grid-row:4}
+.blk-t{font-size:.8em; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:color-mix(in srgb, var(--c) 65%, #000); margin-bottom:.2em; display:flex; gap:.35em; align-items:flex-start}
+.blk p.tit{font-size:.94em; margin:0 0 .45em; flex:1; line-height:1.25}
+.hots{display:flex; gap:.35em; justify-content:space-around; margin-top:auto}
+.hot{display:flex; flex-direction:column; align-items:center; gap:.12em; width:50%; text-align:center}
+.hot-btn{position:relative; width:3.18em; height:3.18em; border-radius:.9em; cursor:pointer; display:grid; place-items:center; background:#fff;
+  border:.12em solid var(--c); transition:transform .15s ease, box-shadow .15s ease}
+.hot-btn .ico{font-size:1.76em; line-height:1}
+.hot-btn::after{content:"i"; position:absolute; top:-.4em; right:-.4em; width:1.15em; height:1.15em; border-radius:50%; background:var(--c); color:var(--on,#fff);
+  font:700 .75em/1.2em Georgia, serif; font-style:italic; text-align:center; box-shadow:0 0 0 .14em #fff}
+.hot-btn:hover,.hot-btn[aria-expanded="true"]{transform:translateY(-.15em) scale(1.08); box-shadow:0 .4em .9em color-mix(in srgb, var(--c) 45%, transparent)}
+.hot-l{font-size:.85em; font-weight:700; line-height:1.15; min-height:2.3em; color:#1b2333}
+.card-f{grid-row:5; padding:.5em .6em .65em; border-top:1px solid color-mix(in srgb, var(--c) 35%, #fff)}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:.4em; cursor:pointer; text-decoration:none; font-weight:800; font-size:.92em; width:100%;
+  padding:.5em .6em; border-radius:.7em; border:2px solid var(--c, var(--accent)); background:var(--c, var(--accent)); color:var(--on, #fff)}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent; color:var(--accent); width:auto; font-size:1rem; padding:8px 16px; border-color:var(--accent)}
+
+/* visor fijo dentro de cada columna */
+.viewer{position:absolute; inset:0; grid-row:2 / 5; grid-column:1; z-index:5; display:flex; flex-direction:column; background:color-mix(in srgb, var(--c) 10%, #fff);
+  border-top:.18em solid var(--c); min-height:0; animation:vin .22s ease}
+.viewer[hidden]{display:none}
+@keyframes vin{from{opacity:0; transform:translateY(.6em)} to{opacity:1; transform:none}}
+.v-top{display:flex; align-items:center; justify-content:space-between; padding:.35em .6em; font-size:.78em; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:color-mix(in srgb, var(--c) 65%, #000)}
+.v-close{cursor:pointer; border:0; background:var(--c); color:var(--on,#fff); width:1.9em; height:1.9em; border-radius:50%; font-size:1em; line-height:1}
+.v-panels{flex:1; overflow:auto; padding:0 .8em .5em; font-size:max(14px, .95em); min-height:0}
+.v-panels h5{font-size:1.1em; display:flex; gap:.4em; align-items:center; margin-bottom:.35em}
+.v-panels h5 .ico{font-size:1.5em}
+.v-panels [hidden]{display:none}
+.v-panels .pista,#pop .pista{margin:.6em 0 .5em; padding:.45em .6em; border-left:.28em solid var(--pc, var(--c)); border-radius:.5em; background:color-mix(in srgb, var(--pc, var(--c)) 14%, #fff); font-size:.93em}
+.v-nav{display:flex; justify-content:center; gap:.4em; padding:.4em .5em .5em; border-top:1px solid color-mix(in srgb, var(--c) 30%, #fff); flex-wrap:wrap}
+.v-nav button{cursor:pointer; width:2.5em; height:2.5em; border-radius:.7em; border:.1em solid var(--c); background:#fff; font-size:1em; display:grid; place-items:center}
+.v-nav button .ico{font-size:1.25em}
+.v-nav button[aria-current="true"]{background:var(--c); box-shadow:0 .2em .5em color-mix(in srgb, var(--c) 45%, transparent)}
+.more{all:unset; cursor:pointer; font-weight:800; font-size:.95em; color:color-mix(in srgb, var(--pc, var(--c)) 70%, #000)}
+.more:hover{text-decoration:underline}
+.more:focus-visible{outline:3px solid var(--accent)}
+.tip{display:none}
+
+/* franja inferior */
+.p-strip{display:grid; grid-template-columns:1.45fr .8fr .9fr 1.7fr .75fr; gap:.55em; padding:.6em .7em 0}
+.p-box{border-radius:1em; padding:.5em .85em .65em; color:#fff}
+.p-box h2{font-size:1em; text-transform:uppercase; letter-spacing:.05em; margin-bottom:.4em; text-align:center}
+.p-box ul{list-style:none; margin:0; padding:0; font-size:.97em}
+.p-box li{margin:.06em 0}
+.p-routine{background:#26456f} .p-levels{background:#24785a} .p-ia{background:#7a5a10} .p-cot{background:#7a2f3f} .p-next{background:#5b3b8c}
+.p-steps,.p-lv{display:flex; gap:.35em; justify-content:space-between}
+.p-steps .hot,.p-lv .hot{width:auto; flex:1}
+.p-box .hot-btn{width:2.7em; height:2.7em; background:rgba(255,255,255,.95)}
+.p-box .hot-btn .ico{font-size:1.5em}
+.p-box .hot-l{color:#fff; min-height:0; font-size:.88em}
+.p-box .hot-l small{display:block; font-weight:500; opacity:.92}
+.p-box .hot-btn::after{background:#fff; color:#222; box-shadow:0 0 0 .12em rgba(0,0,0,.25)}
+.p-box{--c:#fff}
+.p-lv .hot-btn{border-color:#fff}
+.cot-list{columns:2; column-gap:1.1em}
+.cot-list li{break-inside:avoid}
+.hot-btn.txt{all:unset; box-sizing:border-box; cursor:pointer; color:#fff; padding:.08em .3em; border-radius:.4em; width:100%; display:block}
+.hot-btn.txt::after{display:none}
+.hot-btn.txt:hover,.hot-btn.txt[aria-expanded="true"]{background:rgba(255,255,255,.2); transform:none; box-shadow:none}
+.hot-btn.txt:focus-visible{outline:3px solid #ffd54a}
+.p-cot .tb{margin-top:.5em; font-size:.85em; padding:.25em .8em}
+.p-next p{font-size:1em; margin:0 0 .5em}
+.p-foot{padding:.5em 1.4em 0; text-align:right; color:#8aa0c8; font-size:.82em}
+
+/* cascada de aparición */
+.cascade .card,.cascade .p-box,.cascade .p-title{opacity:0; animation:rise .55s cubic-bezier(.2,.7,.2,1) forwards}
+.cascade .card{animation-delay:calc(var(--i) * 140ms + 150ms)}
+.cascade .p-title{animation-delay:0ms}
+.cascade .p-box{animation-delay:calc(1200ms + var(--j) * 110ms)}
+.cascade .card .blk,.cascade .card .card-f{opacity:0; animation:rise .5s ease forwards}
+.cascade .card .r2{animation-delay:calc(var(--i) * 140ms + 420ms)}
+.cascade .card .r3{animation-delay:calc(var(--i) * 140ms + 640ms)}
+.cascade .card .r4{animation-delay:calc(var(--i) * 140ms + 860ms)}
+.cascade .card .card-f{animation-delay:calc(var(--i) * 140ms + 1000ms)}
+@keyframes rise{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
+@media (prefers-reduced-motion: reduce){
+  .cascade .card,.cascade .p-box,.cascade .p-title,.cascade .card .blk,.cascade .card .card-f{opacity:1; animation:none}
+  .viewer{animation:none}
+}
+
+/* pantallas estrechas: columnas en fila desplazable */
+@media (max-width:1000px){
+  .infog{font-size:15px}
+  .p-row{grid-auto-flow:column; grid-template-columns:none; grid-auto-columns:min(300px, 84vw); overflow-x:auto; scroll-snap-type:x proximity; padding-bottom:.8em; column-gap:.7em}
+  .card{scroll-snap-align:center}
+  .p-strip{grid-template-columns:repeat(auto-fit, minmax(240px, 1fr))}
+  .cot-list{columns:1}
+}
+
+/* ---------- Ventana emergente de explicación ---------- */
+#pop{position:fixed; z-index:1500; width:min(400px, calc(100vw - 24px)); max-height:min(70vh, 520px); overflow:auto; background:var(--surface); color:var(--ink);
+  border:2px solid var(--pc, var(--accent)); border-radius:16px; padding:14px 16px 12px; box-shadow:0 14px 40px rgba(10,20,40,.35);
+  font-size:.96rem; line-height:1.5; opacity:0; pointer-events:none; transform:translateY(4px); transition:opacity .12s ease, transform .12s ease}
+#pop.show{opacity:1; pointer-events:auto; transform:none}
+#pop h5{font-size:1.05rem; margin-bottom:6px; display:flex; gap:8px; align-items:center}
+#pop h5 .ico{font-size:1.4rem}
+#pop .pista{background:color-mix(in srgb, var(--pc, var(--accent)) 14%, var(--surface)); font-size:.93rem; margin:10px 0 8px; padding:8px 10px; border-left:4px solid var(--pc, var(--accent)); border-radius:8px}
+#pop .more{color:var(--pc, var(--accent))}
+
+/* ---------- Ventanas: guía, glosario, fuentes, avance ---------- */
+dialog{border:0; padding:0; border-radius:20px; background:var(--bg); color:var(--ink); box-shadow:0 24px 70px rgba(0,0,0,.45);
+  width:min(900px, 100vw - 20px); max-height:calc(100vh - 20px)}
+dialog::backdrop{background:rgba(8,12,22,.66); backdrop-filter:blur(2px)}
+dialog[open]{display:flex; flex-direction:column}
+.g-top{display:flex; align-items:center; gap:12px; padding:14px 18px; border-bottom:1px solid var(--line); background:color-mix(in srgb, var(--c, var(--accent)) 16%, var(--surface)); border-top:6px solid var(--c, var(--accent))}
+.g-top h2{font-size:1.2rem; flex:1}
+.icon-btn{flex:none; width:44px; height:44px; border-radius:12px; border:1px solid var(--line); background:var(--surface); cursor:pointer; font-size:1.2rem; line-height:1; color:var(--ink)}
+.icon-btn:hover{border-color:var(--accent)}
+.icon-btn:disabled{opacity:.4; cursor:default}
+.d-body,#g-body{overflow:auto; padding:6px 20px 24px; flex:1; font-size:17px}
+#g-body section{margin-top:22px}
+#g-body h3,.d-body h3{font-size:1.15rem; margin-bottom:8px}
+#g-body ol,#g-body ul{padding-left:1.3em; margin:0}
+#g-body li{margin:.3em 0}
+.reto{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin:12px 0}
+.reto header{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:6px}
+.reto h4{font-size:1.02rem}
+.tag{font-size:.78rem; font-weight:700; padding:2px 10px; border-radius:99px; background:color-mix(in srgb, var(--c) 16%, var(--surface)); border:1px solid color-mix(in srgb, var(--c) 40%, transparent)}
+.intro{color:var(--muted); font-size:.95rem}
+details.pista{margin:8px 0 0; border-radius:12px; border:1px solid var(--line); background:var(--surface2); overflow:hidden}
+details.pista summary{cursor:pointer; padding:9px 14px; font-weight:700; list-style:none; display:flex; align-items:center; gap:8px}
+details.pista summary::-webkit-details-marker{display:none}
+details.pista summary::after{content:"▾"; margin-left:auto; transition:transform .15s}
+details.pista[open] summary::after{transform:rotate(180deg)}
+details.pista > div{padding:2px 14px 12px}
+details.p1{border-left:5px solid #e0a100}
+details.p2{border-left:5px solid #1f8fc9}
+details.p3{border-left:5px solid #1f9d6b}
+.warn li::marker{content:"⚠️  "}
+.ok li::marker{content:"✅  "}
+.g-nav{display:flex; justify-content:space-between; gap:10px; margin-top:26px}
+.callout{padding:12px 14px; border-radius:12px; background:color-mix(in srgb, var(--c, var(--accent)) 12%, var(--surface)); border:1px solid color-mix(in srgb, var(--c, var(--accent)) 40%, transparent)}
+dialog .btn.ghost{color:var(--accent)}
+.panel{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:18px; margin-top:14px}
+.score{display:flex; align-items:center; gap:14px; margin:0 0 14px; flex-wrap:wrap}
+.score strong{font-size:1.5rem}
+.meter{flex:1; min-width:140px; height:14px; border-radius:99px; background:color-mix(in srgb, var(--ink) 10%, transparent); overflow:hidden}
+.meter i{display:block; height:100%; width:0; background:linear-gradient(90deg, var(--c2), var(--c7)); transition:width .3s ease}
+table{width:100%; border-collapse:collapse; font-size:.95rem}
+th,td{text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:middle}
+th{font-size:.8rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted)}
+td.pts{font-weight:800; white-space:nowrap}
+.tbl-wrap{overflow-x:auto}
+.chk{display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-bottom:1px solid var(--line)}
+.chk input{width:22px; height:22px; flex:none; margin-top:2px; accent-color:var(--c2)}
+.chk label{cursor:pointer; flex:1}
+.chk small{display:block; color:var(--muted)}
+.search{width:min(420px, 100%); padding:10px 14px; font-size:1rem; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--ink)}
+.gloss{display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:12px; margin:14px 0 0; padding:0; list-style:none}
+.gloss li{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px}
+.gloss b{display:block; margin-bottom:2px}
+.gloss span{color:var(--muted); font-size:.95rem}
+.next{display:flex; gap:14px; align-items:center; padding:16px 18px; border-radius:16px; background:color-mix(in srgb, var(--c6) 16%, var(--surface)); border:1px solid var(--line); margin-top:14px}
+.btn-solid{display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-weight:700; padding:9px 16px; border-radius:12px; border:2px solid var(--accent); background:var(--accent); color:var(--accent-ink); font-size:1rem}
+.btn-solid.ghost{background:transparent; color:var(--accent)}
+
+/* modo exportar a imagen */
+body.export .noexp,body.export .bar,body.export .help,body.export .card-f,body.export .hot-btn::after,body.export .p-cot .tb,body.export .site-foot{display:none !important}
+body.export .hot-btn{pointer-events:none}
+
+footer.site-foot{padding:14px 18px 30px; text-align:center; color:#8aa0c8; font-size:.92rem}
+footer.site-foot strong{color:#fff}
+@media print{
+  .bar,.help,.card-f,#pop,.p-cot .tb{display:none !important}
+  body{background:#101a2e; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+  .infog{font-size:9px}
+}
+
+
+/* ---------- Semana 5: 2 columnas ---------- */
+.hots{flex-wrap:wrap; row-gap:.5em}
+.card-h h3{font-size:1.2em}
+@media (max-width:1000px){ .blk .hot{width:auto; flex:1 1 40%} }
+@media (min-width:1001px){
+  .infog{font-size:clamp(13px, 1.17vw, 22px)}
+  .p-row{grid-template-columns:repeat(2, 1fr); column-gap:1.2em}
+  .hot{width:auto; flex:1 1 22%}
+  .blk p.tit{font-size:.98em}
+}
+#d-infografia .d-body img{display:block; width:100%; height:auto; border-radius:.6em; background:#fff}
+#d-infografia .d-body p{margin:.5em 0 0}
+@media print{ .infog{font-size:11px} }
+</style>
+</head>
+<body>
+<div class="bar" role="toolbar" aria-label="Herramientas"><a class="tb" id="home" href="index.html" hidden>🏠 Inicio</a><a class="tb primary" id="colab" href="https://colab.research.google.com/github/OsvaldoDiaz140376/Submodulo_AppWEB/blob/main/ERP_S6_flask_servidor_ALUMNOS.ipynb" target="_blank" rel="noopener">📓 Abrir el cuaderno de Colab</a><button type="button" class="tb primary" id="replay">▶ Ver de nuevo en cascada</button><button type="button" class="tb" data-dlg="d-avance">✅ Mi avance</button><button type="button" class="tb" data-dlg="d-infografia">🖼️ Infografía</button><button type="button" class="tb" data-dlg="d-glosario">🔤 Glosario</button><button type="button" class="tb" data-dlg="d-fuentes">📚 Fuentes</button><button type="button" class="tb" id="btn-print">🖨️ Imprimir</button></div><p class="help"><b>Pasa el cursor</b> (o toca) sobre un ícono para leer la explicación; <b>haz clic</b> para dejarla fija en la columna. Cuando te atores en el cuaderno de Colab, usa el botón <b>📖 Guía y pistas</b> al pie de tu sesión.</p>
+<main class="infog cascade" id="infog"><div class="p-title"><h1>Semana 6 · <span>Flask en Colab: tu ERP en un servidor</span> (ERP web)</h1><p>Submódulo 1 · Construye aplicaciones web · 2 sesiones de 50 minutos · 1 reto calificable: R6.1 (10 puntos)</p></div><div class="p-row"><article class="card" id="sesion-1" data-titulo="Tu ERP en un servidor" style="--c:var(--c1);--on:#fff;--i:0"><div class="card-h"><span class="num">1</span><div><h3>Sesión 1 · Tu ERP en un servidor</h3><div class="meta"><span class="chip">Parte A</span><span class="chip">🔵 ERP</span><span class="chip">Reto R6.1 (1.ª mitad)</span></div></div></div><div class="blk r2" data-b="Lo que hacen"><h4 class="blk-t"><span class="ico" aria-hidden="true">🎬</span><span class="bt">Lo que hacen</span></h4><p class="tit">Convierten su ERP en una <strong>aplicación con servidor</strong>: un <code>app.py</code> con Flask que responde a cada dirección con una de sus 5 páginas, su CSS y su JavaScript.</p><div class="hots"><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Predice: ver la explicación"><span class="ico" aria-hidden="true">🔮</span></button><span class="hot-l">Predice</span><div class="tip"><h5><span class="ico" aria-hidden="true">🔮</span>Predice</h5><p>Una predicción antes de ejecutar: una ruta con variable y el 404 de una dirección que no existe (<code>200 Hola, BETO! 404</code>). Sumas participación.</p><p class="pista"><strong>💡 Pista rápida:</strong> Escribe tu predicción aunque dudes: lo valioso es notar qué esperabas.</p><button type="button" class="more" data-open="1">Ver la guía y las pistas de la sesión 1 →</button></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Prácticas guiadas: ver la explicación"><span class="ico" aria-hidden="true">🟢</span></button><span class="hot-l">Prácticas guiadas</span><div class="tip"><h5><span class="ico" aria-hidden="true">🟢</span>Prácticas guiadas</h5><p>Un ejercicio corto sobre la tienda de Don Beto: una ruta simple, una con variable y un <strong>404</strong>, y una lista con plantilla <strong>Jinja</strong>. No suma puntos.</p><p class="pista"><strong>💡 Pista rápida:</strong> Piloto escribe, copiloto revisa; cambian de rol a la mitad.</p><button type="button" class="more" data-open="1">Ver la guía y las pistas de la sesión 1 →</button></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Reto R6.1 · parte A: ver la explicación"><span class="ico" aria-hidden="true">🅰️</span></button><span class="hot-l">Reto R6.1 · parte A</span><div class="tip"><h5><span class="ico" aria-hidden="true">🅰️</span>Reto R6.1 · parte A</h5><p>En <strong>tu</strong> <code>app.py</code>: <code>Flask(__name__)</code> y <strong>cinco rutas</strong> (<code>/</code>, <code>/inventario</code>, <code>/ventas</code>, <code>/clientes</code>, <code>/formularios</code>) con <code>render_template</code>. Tu CSS y tu JS se entregan desde <code>/static/</code>.</p><p class="pista"><strong>💡 Pista rápida:</strong> La ruta <code>/</code> ya viene hecha de ejemplo: copia el patrón para las otras cuatro.</p><button type="button" class="more" data-open="1">Ver la guía y las pistas de la sesión 1 →</button></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Enciende tu ERP: ver la explicación"><span class="ico" aria-hidden="true">🚀</span></button><span class="hot-l">Enciende tu ERP</span><div class="tip"><h5><span class="ico" aria-hidden="true">🚀</span>Enciende tu ERP</h5><p><code>encender_erp()</code> prende un <strong>servidor de verdad</strong> en segundo plano, <code>abrir(5000, "/")</code> lo muestra dentro de Colab y <code>detener()</code> lo apaga.</p><p class="pista"><strong>💡 Pista rápida:</strong> Prueba también <code>/inventario</code> y una dirección inventada: ¿qué responde?</p><button type="button" class="more" data-open="1">Ver la guía y las pistas de la sesión 1 →</button></div></div></div></div><div class="blk r3" data-b="Cómo lo hacen"><h4 class="blk-t"><span class="ico" aria-hidden="true">🛠️</span><span class="bt">Cómo lo hacen</span></h4><p class="tit">En el cuaderno de Colab: <code>migrar_a_flask()</code> acomoda tu proyecto y <code>bloque_py()</code> agrega cada parte de <code>app.py</code> sin duplicar.</p><div class="hots"><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="CELDA 0 y Paso 0: ver la explicación"><span class="ico" aria-hidden="true">▶️</span></button><span class="hot-l">CELDA 0 y Paso 0</span><div class="tip"><h5><span class="ico" aria-hidden="true">▶️</span>CELDA 0 y Paso 0</h5><p>Ejecuta la CELDA 0 y <strong>escribe tu nombre en <code>ALUMNO</code></strong>. El Paso 0 copia tus páginas a <code>templates/</code>, tu CSS y tu JS a <code>static/</code> y arregla los enlaces. Tus originales no se tocan.</p><p class="pista"><strong>💡 Pista rápida:</strong> Si dice «⬜ falta», regresa a la semana 3, 4 o 5: esta semana no se crean páginas nuevas.</p><button type="button" class="more" data-open="1">Ver la guía y las pistas de la sesión 1 →</button></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Ritmo de 50 min: ver la explicación"><span class="ico" aria-hidden="true">⏱️</span></button><span class="hot-l">Ritmo de 50 min</span><div class="tip"><h5><span class="ico" aria-hidden="true">⏱️</span>Ritmo de 50 min</h5><p>Predice <strong>5</strong> · explicación y mini demos <strong>15</strong> · práctica guiada <strong>10</strong> · reto en tu ERP <strong>15</strong> · cierre <strong>5</strong>.</p><p class="pista"><strong>💡 Pista rápida:</strong> La teoría está toda en el cuaderno: puedes releerla.</p><button type="button" class="more" data-open="1">Ver la guía y las pistas de la sesión 1 →</button></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Piloto y copiloto: ver la explicación"><span class="ico" aria-hidden="true">🤝</span></button><span class="hot-l">Piloto y copiloto</span><div class="tip"><h5><span class="ico" aria-hidden="true">🤝</span>Piloto y copiloto</h5><p>El piloto escribe y el copiloto revisa y pregunta. <strong>Cambian de rol</strong> entre ejercicios; los dos deben poder explicar el código.</p><p class="pista"><strong>💡 Pista rápida:</strong> Antes de pedir ayuda, lee el primer error de la celda.</p><button type="button" class="more" data-open="1">Ver la guía y las pistas de la sesión 1 →</button></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Si algo falla: ver la explicación"><span class="ico" aria-hidden="true">🛟</span></button><span class="hot-l">Si algo falla</span><div class="tip"><h5><span class="ico" aria-hidden="true">🛟</span>Si algo falla</h5><p><code>TemplateNotFound</code> casi siempre es que falta ejecutar <code>migrar_a_flask()</code>. Si tu página se ve <strong>sin diseño</strong>, el enlace al CSS no usa <code>url_for</code>.</p><p class="pista"><strong>💡 Pista rápida:</strong> Ejecuta el punto de control: cada ❌ trae una pista 💡.</p><button type="button" class="more" data-open="1">Ver la guía y las pistas de la sesión 1 →</button></div></div></div></div><div class="blk r4" data-b="Teoría que explica el profesor"><h4 class="blk-t"><span class="ico" aria-hidden="true">🧑‍🏫</span><span class="bt">Teoría que explica el profesor</span></h4><p class="tit">De archivos a un servidor: petición y respuesta, rutas, plantillas y archivos estáticos.</p><div class="hots"><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Petición y respuesta: ver la explicación"><span class="ico" aria-hidden="true">🍽️</span></button><span class="hot-l">Petición y respuesta</span><div class="tip"><h5><span class="ico" aria-hidden="true">🍽️</span>Petición y respuesta</h5><p>Como en un restaurante: el navegador <strong>pide</strong> (<code>GET</code>), el servidor <strong>responde</strong> con una página y un <strong>código</strong>: 200 OK, 404 no existe, 405 método no permitido.</p><p class="pista"><strong>💡 Pista rápida:</strong> <code>127.0.0.1</code> es tu propia máquina; <code>5000</code> es la ventanilla (puerto).</p><button type="button" class="more" data-open="1">Ver la guía y las pistas de la sesión 1 →</button></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Rutas y métodos: ver la explicación"><span class="ico" aria-hidden="true">🛣️</span></button><span class="hot-l">Rutas y métodos</span><div class="tip"><h5><span class="ico" aria-hidden="true">🛣️</span>Rutas y métodos</h5><p><code>@app.route("/ruta")</code> registra una función como respuesta de una dirección. Con <code>&lt;nombre&gt;</code> recibe una variable; con <code>methods=["POST"]</code> recibe datos.</p><p class="pista"><strong>💡 Pista rápida:</strong> Cada ruta necesita su <strong>propia</strong> función: dos con el mismo nombre rompen Flask.</p><button type="button" class="more" data-open="1">Ver la guía y las pistas de la sesión 1 →</button></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="templates/ y static/: ver la explicación"><span class="ico" aria-hidden="true">📁</span></button><span class="hot-l">templates/ y static/</span><div class="tip"><h5><span class="ico" aria-hidden="true">📁</span>templates/ y static/</h5><p><code>templates/</code> guarda las páginas que Flask procesa; <code>static/</code> guarda CSS, JS e imágenes tal cual. Los enlaces se escriben con <code>{{ url_for("static", filename="estilos.css") }}</code>.</p><p class="pista"><strong>💡 Pista rápida:</strong> Con <code>href="estilos.css"</code> el navegador pide <code>/estilos.css</code>, que no existe: el diseño desaparece.</p><button type="button" class="more" data-open="1">Ver la guía y las pistas de la sesión 1 →</button></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Jinja escapa por defecto: ver la explicación"><span class="ico" aria-hidden="true">🛡️</span></button><span class="hot-l">Jinja escapa por defecto</span><div class="tip"><h5><span class="ico" aria-hidden="true">🛡️</span>Jinja escapa por defecto</h5><p><code>{{ dato }}</code> inserta un valor y <code>{% for %}</code> repite un bloque. Si el dato trae <code>&lt;b&gt;Leche&lt;/b&gt;</code>, la página muestra el <strong>texto</strong>: no se ejecuta (XSS, OWASP A03).</p><p class="pista"><strong>💡 Pista rápida:</strong> Es el mismo principio de <code>textContent</code> de la semana 5.</p><button type="button" class="more" data-open="1">Ver la guía y las pistas de la sesión 1 →</button></div></div></div></div><div class="viewer" hidden aria-live="polite"><div class="v-top"><span class="v-t"></span><button type="button" class="v-close" aria-label="Cerrar la explicación">✕</button></div><div class="v-panels"></div><div class="v-nav" role="group" aria-label="Cambiar de explicación"></div></div><div class="card-f"><button type="button" class="btn" data-open="1">📖 Guía y pistas →</button></div></article><article class="card" id="sesion-2" data-titulo="Datos que viajan" style="--c:var(--c2);--on:#fff;--i:1"><div class="card-h"><span class="num">2</span><div><h3>Sesión 2 · Datos que viajan</h3><div class="meta"><span class="chip">Partes B y C</span><span class="chip">🔵 ERP</span><span class="chip">Reto R6.1 (2.ª mitad)</span></div></div></div><div class="blk r2" data-b="Lo que hacen"><h4 class="blk-t"><span class="ico" aria-hidden="true">🎬</span><span class="bt">Lo que hacen</span></h4><p class="tit">Hacen que su servidor <strong>reciba, valide y guarde</strong> registros con una API, y que muestre una <strong>página 404 amable</strong> cuando algo no existe.</p><div class="hots"><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Predice: ver la explicación"><span class="ico" aria-hidden="true">🔮</span></button><span class="hot-l">Predice</span><div class="tip"><h5><span class="ico" aria-hidden="true">🔮</span>Predice</h5><p>Una predicción de <code>POST</code>, JSON y estados: qué responde la ruta con datos válidos, con datos malos y con <code>GET</code> (<code>201 … 400 … 405</code>).</p><p class="pista"><strong>💡 Pista rápida:</strong> Un <code>POST</code> a una ruta que solo acepta <code>GET</code> (o al revés) responde 405.</p><button type="button" class="more" data-open="2">Ver la guía y las pistas de la sesión 2 →</button></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Prácticas guiadas: ver la explicación"><span class="ico" aria-hidden="true">🟢</span></button><span class="hot-l">Prácticas guiadas</span><div class="tip"><h5><span class="ico" aria-hidden="true">🟢</span>Prácticas guiadas</h5><p>Alta de clientes de Don Beto: leer JSON, <strong>validar en el servidor</strong> y responder <code>201</code> o <code>400</code>. Es el mismo patrón de tu reto. No suma puntos.</p><p class="pista"><strong>💡 Pista rápida:</strong> Cambian de rol entre ejercicios.</p><button type="button" class="more" data-open="2">Ver la guía y las pistas de la sesión 2 →</button></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Reto R6.1 · parte B: ver la explicación"><span class="ico" aria-hidden="true">🅱️</span></button><span class="hot-l">Reto R6.1 · parte B</span><div class="tip"><h5><span class="ico" aria-hidden="true">🅱️</span>Reto R6.1 · parte B</h5><p>Una API <code>/api/registros/&lt;tipo&gt;</code>: tipo permitido o 404, <code>GET</code> devuelve la lista, <code>POST</code> limpia y valida cada campo, responde <code>400</code> con errores o <code>201</code>, y guarda en <code>datos/&lt;tipo&gt;.json</code>.</p><p class="pista"><strong>💡 Pista rápida:</strong> Las ayudas <code>ruta_datos</code>, <code>leer_datos</code> y <code>guardar_datos</code> ya vienen hechas.</p><button type="button" class="more" data-open="2">Ver la guía y las pistas de la sesión 2 →</button></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Reto R6.1 · parte C: ver la explicación"><span class="ico" aria-hidden="true">🅲</span></button><span class="hot-l">Reto R6.1 · parte C</span><div class="tip"><h5><span class="ico" aria-hidden="true">🅲</span>Reto R6.1 · parte C</h5><p><code>templates/404.html</code> con tus estilos y un enlace «Volver al inicio», más <code>@app.errorhandler(404)</code> que la muestra <strong>con el código 404</strong>.</p><p class="pista"><strong>💡 Pista rápida:</strong> Devuelve <code>render_template("404.html"), 404</code>: sin el <code>, 404</code> la página se ve bien pero el estado es 200.</p><button type="button" class="more" data-open="2">Ver la guía y las pistas de la sesión 2 →</button></div></div></div></div><div class="blk r3" data-b="Cómo lo hacen"><h4 class="blk-t"><span class="ico" aria-hidden="true">🛠️</span><span class="bt">Cómo lo hacen</span></h4><p class="tit">Con <code>bloque_py()</code> completan las partes B y C, y <strong>un solo autoverificador</strong> califica todo el reto R6.1 al final de la sesión.</p><div class="hots"><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Puntos de control: ver la explicación"><span class="ico" aria-hidden="true">✅</span></button><span class="hot-l">Puntos de control</span><div class="tip"><h5><span class="ico" aria-hidden="true">✅</span>Puntos de control</h5><p>Los puntos de control de las partes A, B y C <strong>no suman puntos</strong>: hacen peticiones a tu API como lo haría una persona (o un atacante) y te dicen qué corregir.</p><p class="pista"><strong>💡 Pista rápida:</strong> Repítelos hasta que todo esté en ✅.</p><button type="button" class="more" data-open="2">Ver la guía y las pistas de la sesión 2 →</button></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Reto R6.1 · 9.0 pts: ver la explicación"><span class="ico" aria-hidden="true">🏁</span></button><span class="hot-l">Reto R6.1 · 9.0 pts</span><div class="tip"><h5><span class="ico" aria-hidden="true">🏁</span>Reto R6.1 · 9.0 pts</h5><p>Una celda junta las pruebas de A, B y C más una revisión final (<strong>31 pruebas</strong>). <strong>Cuenta tu mejor intento</strong>; la participación suma 1.0 más.</p><p class="pista"><strong>💡 Pista rápida:</strong> Sin <code>app.py</code> o con algún <code>TODO</code> pendiente, los puntos quedan bloqueados.</p><button type="button" class="more" data-open="2">Ver la guía y las pistas de la sesión 2 →</button></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Piloto y copiloto: ver la explicación"><span class="ico" aria-hidden="true">🤝</span></button><span class="hot-l">Piloto y copiloto</span><div class="tip"><h5><span class="ico" aria-hidden="true">🤝</span>Piloto y copiloto</h5><p>Mientras uno escribe, el otro lee el mensaje de cada ❌ y lo compara con el código. Cambian de rol entre las partes B y C.</p><p class="pista"><strong>💡 Pista rápida:</strong> Mira tu servidor con <code>encender_erp()</code> y <code>abrir(5000, "/esto-no-existe")</code>.</p><button type="button" class="more" data-open="2">Ver la guía y las pistas de la sesión 2 →</button></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Si algo falla: ver la explicación"><span class="ico" aria-hidden="true">🛟</span></button><span class="hot-l">Si algo falla</span><div class="tip"><h5><span class="ico" aria-hidden="true">🛟</span>Si algo falla</h5><p><code>get_json()</code> sin <code>silent=True</code> responde 415; responder <code>200</code> en vez de <code>201</code> o olvidar <code>abort(404)</code> para tipos inválidos son los errores más comunes.</p><p class="pista"><strong>💡 Pista rápida:</strong> Lee el ❌ de la prueba: dice qué petición hizo y qué esperaba.</p><button type="button" class="more" data-open="2">Ver la guía y las pistas de la sesión 2 →</button></div></div></div></div><div class="blk r4" data-b="Teoría que explica el profesor"><h4 class="blk-t"><span class="ico" aria-hidden="true">🧑‍🏫</span><span class="bt">Teoría que explica el profesor</span></h4><p class="tit">Cómo viajan los datos, por qué el servidor no confía en el navegador y cómo responder con elegancia cuando algo sale mal.</p><div class="hots"><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="POST y JSON: ver la explicación"><span class="ico" aria-hidden="true">📨</span></button><span class="hot-l">POST y JSON</span><div class="tip"><h5><span class="ico" aria-hidden="true">📨</span>POST y JSON</h5><p><code>request.get_json(silent=True)</code> lee el cuerpo sin romperse; <code>jsonify(ok=True), 201</code> responde datos con el <strong>estado correcto</strong>. Una API devuelve datos, no páginas.</p><p class="pista"><strong>💡 Pista rápida:</strong> <code>201</code> si se creó, <code>400</code> si los datos son incorrectos.</p><button type="button" class="more" data-open="2">Ver la guía y las pistas de la sesión 2 →</button></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Validar en el servidor: ver la explicación"><span class="ico" aria-hidden="true">🚧</span></button><span class="hot-l">Validar en el servidor</span><div class="tip"><h5><span class="ico" aria-hidden="true">🚧</span>Validar en el servidor</h5><p>El navegador se puede saltar con DevTools o <code>curl</code>. El servidor <strong>vuelve a validar</strong>: lista de permitidos para el tipo (<code>^[a-z0-9_]{1,40}$</code>), <code>strip()</code>, no vacío y máximo 200 caracteres.</p><p class="pista"><strong>💡 Pista rápida:</strong> Validar en el navegador mejora la experiencia; validar en el servidor protege el sistema (OWASP).</p><button type="button" class="more" data-open="2">Ver la guía y las pistas de la sesión 2 →</button></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Errores amables: ver la explicación"><span class="ico" aria-hidden="true">🙂</span></button><span class="hot-l">Errores amables</span><div class="tip"><h5><span class="ico" aria-hidden="true">🙂</span>Errores amables</h5><p><code>abort(404)</code> detiene la petición desde cualquier parte; <code>@app.errorhandler(404)</code> decide qué página ve la persona en lugar de la fea de Flask.</p><p class="pista"><strong>💡 Pista rápida:</strong> Un buen mensaje de error ayuda a corregir (heurística #9 de Nielsen).</p><button type="button" class="more" data-open="2">Ver la guía y las pistas de la sesión 2 →</button></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Nunca debug=True: ver la explicación"><span class="ico" aria-hidden="true">🔒</span></button><span class="hot-l">Nunca debug=True</span><div class="tip"><h5><span class="ico" aria-hidden="true">🔒</span>Nunca debug=True</h5><p><code>debug=True</code> abre una consola que permite <strong>ejecutar Python desde el navegador</strong> (OWASP A05). El autoverificador lo revisa. El túnel público es opcional y sin puntos.</p><p class="pista"><strong>💡 Pista rápida:</strong> Mientras un túnel esté abierto, cualquiera con el enlace puede entrar: ciérralo.</p><button type="button" class="more" data-open="2">Ver la guía y las pistas de la sesión 2 →</button></div></div></div></div><div class="viewer" hidden aria-live="polite"><div class="v-top"><span class="v-t"></span><button type="button" class="v-close" aria-label="Cerrar la explicación">✕</button></div><div class="v-panels"></div><div class="v-nav" role="group" aria-label="Cambiar de explicación"></div></div><div class="card-f"><button type="button" class="btn" data-open="2">📖 Guía y pistas →</button></div></article></div><div class="p-strip"><div class="p-box p-routine" style="--j:0"><h2>Rutina de cada sesión (50 min)</h2><div class="p-steps"><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Predice: ver la explicación"><span class="ico" aria-hidden="true">🔮</span></button><span class="hot-l">Predice<small>1 · 5 min</small></span><div class="tip"><h5><span class="ico" aria-hidden="true">🔮</span>Predice</h5><p>Lees un fragmento de código Flask y escribes qué crees que imprimirá <strong>antes</strong> de ejecutarlo. El cuaderno compara tu predicción con el resultado. Hay una predicción por sesión y suma participación.</p><p class="pista"><strong>💡 Pista rápida:</strong> Escribe tu predicción aunque dudes: lo valioso es notar qué esperabas.</p></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Explicación y mini demos: ver la explicación"><span class="ico" aria-hidden="true">🧑‍🏫</span></button><span class="hot-l">Explicación y mini demos<small>2 · 12–15 min</small></span><div class="tip"><h5><span class="ico" aria-hidden="true">🧑‍🏫</span>Explicación y mini demos</h5><p>Tu profesor explica con ejemplos y tú ejecutas cada demo en el cuaderno, cambiando valores para ver qué responde el servidor. Es el momento de preguntar dudas.</p><p class="pista"><strong>💡 Pista rápida:</strong> Cambia un valor en cada demo: así ves qué hace cada línea.</p></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Práctica guiada: ver la explicación"><span class="ico" aria-hidden="true">🟢</span></button><span class="hot-l">Práctica guiada<small>3 · 8–10 min</small></span><div class="tip"><h5><span class="ico" aria-hidden="true">🟢</span>Práctica guiada</h5><p>Un ejercicio corto sobre la tienda de Don Beto. El <strong>piloto</strong> escribe y el <strong>copiloto</strong> revisa; <strong>cambian de rol</strong> entre sesiones. No suma puntos.</p><p class="pista"><strong>💡 Pista rápida:</strong> Los dos deben poder explicar el código.</p></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Reto en tu ERP: ver la explicación"><span class="ico" aria-hidden="true">🔵</span></button><span class="hot-l">Reto en tu ERP<small>4 · 15–18 min</small></span><div class="tip"><h5><span class="ico" aria-hidden="true">🔵</span>Reto en tu ERP</h5><p>Construyes por partes el <code>app.py</code> de tu ERP: parte A en la sesión 1, partes B y C en la sesión 2. Los puntos de control no suman; el reto <strong>R6.1</strong> se califica <strong>una sola vez</strong>, al final de la sesión 2.</p><p class="pista"><strong>💡 Pista rápida:</strong> Antes de pedir ayuda, abre las pistas y lee el primer error.</p></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Cierre y ticket de salida: ver la explicación"><span class="ico" aria-hidden="true">🎟️</span></button><span class="hot-l">Cierre y ticket de salida<small>5 · 5–7 min</small></span><div class="tip"><h5><span class="ico" aria-hidden="true">🎟️</span>Cierre y ticket de salida</h5><p>Revisas tu avance, consultas <code>calificacion()</code> y anotas con <code>ticket_salida()</code> qué aprendiste y qué te bloqueó. Tu profesor resuelve algunos bloqueos al inicio de la siguiente sesión.</p><p class="pista"><strong>💡 Pista rápida:</strong> Tus bloqueos ayudan a todo el grupo.</p></div></div></div></div><div class="p-box p-levels" style="--j:1"><h2>Niveles de reto</h2><div class="p-lv"><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Guiado: ver la explicación"><span class="ico" aria-hidden="true">🟢</span></button><span class="hot-l">Guiado</span><div class="tip"><h5><span class="ico" aria-hidden="true">🟢</span>Guiado</h5><p>En cada sesión hay <strong>un ejercicio guiado</strong> sobre la tienda de Don Beto: es corto, tiene pistas y te prepara para el reto. <strong>No suma puntos</strong>: es para practicar.</p><p class="pista"><strong>💡 Pista rápida:</strong> Hazlo con tu pareja y cambien de rol al terminar.</p></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="ERP: ver la explicación"><span class="ico" aria-hidden="true">🔵</span></button><span class="hot-l">ERP</span><div class="tip"><h5><span class="ico" aria-hidden="true">🔵</span>ERP</h5><p>Un <strong>único reto calificable, R6.1</strong>, aplicado a tu propio ERP: el <code>app.py</code> con las partes A, B y C. Vale <strong>9.0 puntos</strong> y la participación suma <strong>1.0</strong> más.</p><p class="pista"><strong>💡 Pista rápida:</strong> Se guarda en la carpeta de tu proyecto en Drive.</p></div></div><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Bonus: ver la explicación"><span class="ico" aria-hidden="true">⭐</span></button><span class="hot-l">Bonus</span><div class="tip"><h5><span class="ico" aria-hidden="true">⭐</span>Bonus</h5><p>Retos <strong>opcionales</strong> para quien termina antes: la ruta <code>/saludo/&lt;nombre&gt;</code> con plantilla y una ruta <code>DELETE</code> para borrar un registro.</p><p class="pista"><strong>💡 Pista rápida:</strong> No son obligatorios, pero practican justo lo que usarás después.</p></div></div></div></div><div class="p-box p-ia" style="--j:2"><h2>Uso crítico de la IA</h2><div class="hot"><button type="button" class="hot-btn" aria-expanded="false" aria-label="Uso crítico de la IA: ver la explicación"><span class="ico" aria-hidden="true">🤖</span></button><span class="hot-l">Uso crítico de la IA</span><div class="tip"><h5><span class="ico" aria-hidden="true">🤖</span>Uso crítico de la IA</h5><p>Puedes usar <strong>Gemini como asistente supervisado</strong>: pregunta, compara y pide explicaciones, pero <strong>tú decides</strong> qué aceptas y cómo verificas. Cada uso se registra con <code>registrar_ia(pregunta, respuesta, que_acepte, como_verifique)</code> en la <strong>bitácora de IA</strong>, que es obligatoria. Una respuesta de IA sobre Flask siempre se <strong>ejecuta y se prueba</strong> con tu propio servidor.</p><p class="pista"><strong>💡 Pista rápida:</strong> Una respuesta de IA no se copia: se entiende, se prueba y se registra.</p></div></div><p style="font-size:.9em;margin:.3em 0 0;text-align:center">Gemini como asistente supervisado. Bitácora obligatoria: <b>registrar_ia()</b>.</p></div><div class="p-box p-cot" style="--j:3"><h2>Lista de cotejo (10 puntos = 10 %)</h2><ul class="cot-list"><li><button type="button" class="hot-btn txt" aria-expanded="false">Participación: <b>1</b></button><div class="tip"><h5><span class="ico" aria-hidden="true">📋</span>Participación: 2 predicciones y 2 tickets de salida</h5><p>Predijiste antes de ejecutar (0.20 c/u) y anotaste qué aprendiste y qué te bloqueó en cada sesión (0.30 c/u).</p><p class="pista"><strong>💡 Pista rápida:</strong> Vale 1 punto · Sesiones 1 y 2.</p></div></li><li><button type="button" class="hot-btn txt" aria-expanded="false">Reto R6.1 · A: <b>3.19</b></button><div class="tip"><h5><span class="ico" aria-hidden="true">📋</span>Reto R6.1 · parte A: las 5 páginas en rutas</h5><p><code>app.py</code> con <code>Flask(__name__)</code>, 5 rutas con <code>render_template</code>, CSS y JS desde <code>/static/</code>, menú con rutas y no con archivos <code>.html</code> (11 pruebas).</p><p class="pista"><strong>💡 Pista rápida:</strong> Vale 3.19 puntos · Sesión 1.</p></div></li><li><button type="button" class="hot-btn txt" aria-expanded="false">Reto R6.1 · B: <b>3.48</b></button><div class="tip"><h5><span class="ico" aria-hidden="true">📋</span>Reto R6.1 · parte B: API de registros</h5><p><code>/api/registros/&lt;tipo&gt;</code> con lista de permitidos, <code>GET</code> y <code>POST</code>, limpieza con <code>strip</code>, largo máximo, <code>400</code> con errores y <code>201</code> al guardar (12 pruebas).</p><p class="pista"><strong>💡 Pista rápida:</strong> Vale 3.48 puntos · Sesión 2.</p></div></li><li><button type="button" class="hot-btn txt" aria-expanded="false">Reto R6.1 · C: <b>1.16</b></button><div class="tip"><h5><span class="ico" aria-hidden="true">📋</span>Reto R6.1 · parte C: página 404 amable</h5><p><code>templates/404.html</code> con tus estilos y enlace al inicio, y <code>errorhandler(404)</code> que responde con el código 404 (4 pruebas).</p><p class="pista"><strong>💡 Pista rápida:</strong> Vale 1.16 puntos · Sesión 2.</p></div></li><li><button type="button" class="hot-btn txt" aria-expanded="false">Revisión final: <b>1.17</b></button><div class="tip"><h5><span class="ico" aria-hidden="true">📋</span>Reto R6.1 · revisión final</h5><p><code>app.py</code> completo y sin <code>TODO</code>, sin <code>debug=True</code> y las páginas solo con <code>GET</code> (<code>POST</code> responde 405) (4 pruebas más).</p><p class="pista"><strong>💡 Pista rápida:</strong> Vale 1.17 puntos · Sesión 2.</p></div></li></ul><button type="button" class="tb" data-dlg="d-avance">✅ Abrir mi lista de cotejo</button></div><div class="p-box p-next" style="--j:4"><h2>Siguiente semana</h2><p><b>Conectar el navegador con el servidor.</b> El <code>app.js</code> de la semana 5 enviará sus formularios a tu API con <code>fetch</code>.</p></div></div><div class="p-foot">Creado por <strong>Prof. César Osvaldo Díaz Mtz</strong> · CETIS 125 · Módulo IV · Fuentes: cuaderno «ERP_S6_flask_servidor»<span class="noexp"> · Funciona sin internet: descárgalo y ábrelo en tu navegador.</span></div></main>
+<div id="pop" role="status" aria-live="polite"></div>
+<dialog id="guia" aria-labelledby="g-title"><div class="g-top"><h2 id="g-title"></h2><button type="button" class="icon-btn" id="g-collapse" title="Cerrar todas las pistas" aria-label="Cerrar todas las pistas">🙈</button><button type="button" class="icon-btn" id="g-prev" aria-label="Sesión anterior">←</button><button type="button" class="icon-btn" id="g-next" aria-label="Sesión siguiente">→</button><button type="button" class="icon-btn" id="g-close" aria-label="Cerrar la guía">✕</button></div><div id="g-body"></div></dialog>
+<dialog id="d-avance" aria-label="✅ Mi avance"><div class="g-top"><h2>✅ Mi avance</h2><button type="button" class="icon-btn" data-dclose aria-label="Cerrar">✕</button></div><div class="d-body"><h3>Lista de cotejo de la semana</h3><p style="color:var(--muted)">Así se califican los ejercicios y el reto de la semana 6 (10 % de la calificación). Todo se hace en el cuaderno de Colab y se entrega en Google Classroom.</p><div class="panel"><div class="score"><span>Mis puntos:</span><strong><span id="cot-pts">0</span> / 10</strong><div class="meter"><i id="cot-bar"></i></div></div><div class="tbl-wrap"><table><thead><tr><th>Elemento del producto</th><th>Sesión</th><th>Puntos</th></tr></thead><tbody><tr><td><div class="chk"><input type="checkbox" id="cot0" value="c0" data-g="cot" data-p="1"><label for="cot0">Participación: 2 predicciones y 2 tickets de salida<small>Predijiste antes de ejecutar (0.20 c/u) y anotaste qué aprendiste y qué te bloqueó en cada sesión (0.30 c/u).</small></label></div></td><td>Sesiones 1 y 2</td><td class="pts">1</td></tr><tr><td><div class="chk"><input type="checkbox" id="cot1" value="c1" data-g="cot" data-p="3.19"><label for="cot1">Reto R6.1 · parte A: las 5 páginas en rutas<small><code>app.py</code> con <code>Flask(__name__)</code>, 5 rutas con <code>render_template</code>, CSS y JS desde <code>/static/</code>, menú con rutas y no con archivos <code>.html</code> (11 pruebas).</small></label></div></td><td>Sesión 1</td><td class="pts">3.19</td></tr><tr><td><div class="chk"><input type="checkbox" id="cot2" value="c2" data-g="cot" data-p="3.48"><label for="cot2">Reto R6.1 · parte B: API de registros<small><code>/api/registros/&lt;tipo&gt;</code> con lista de permitidos, <code>GET</code> y <code>POST</code>, limpieza con <code>strip</code>, largo máximo, <code>400</code> con errores y <code>201</code> al guardar (12 pruebas).</small></label></div></td><td>Sesión 2</td><td class="pts">3.48</td></tr><tr><td><div class="chk"><input type="checkbox" id="cot3" value="c3" data-g="cot" data-p="1.16"><label for="cot3">Reto R6.1 · parte C: página 404 amable<small><code>templates/404.html</code> con tus estilos y enlace al inicio, y <code>errorhandler(404)</code> que responde con el código 404 (4 pruebas).</small></label></div></td><td>Sesión 2</td><td class="pts">1.16</td></tr><tr><td><div class="chk"><input type="checkbox" id="cot4" value="c4" data-g="cot" data-p="1.17"><label for="cot4">Reto R6.1 · revisión final<small><code>app.py</code> completo y sin <code>TODO</code>, sin <code>debug=True</code> y las páginas solo con <code>GET</code> (<code>POST</code> responde 405) (4 pruebas más).</small></label></div></td><td>Sesión 2</td><td class="pts">1.17</td></tr></tbody></table></div><p style="margin-top:12px;color:var(--muted);font-size:.92rem">Marca lo que ya tienes. Se guarda en este navegador; es una guía personal, la calificación la calcula el cuaderno y la asigna tu profesor. Cada autoverificador se puede repetir: cuenta tu mejor intento.</p></div><h3 style="margin-top:22px">Autoevaluación de la semana</h3><div class="panel"><div class="score"><span>Cumplidos:</span><strong><span id="auto-n">0</span> / 8</strong><div class="meter"><i id="auto-bar"></i></div></div><div class="chk"><input type="checkbox" id="au0" value="a0" data-g="auto"><label for="au0">Sé explicar qué es una <strong>petición</strong> y una <strong>respuesta</strong>, y qué significan los códigos 200, 201, 400, 404 y 405<small>Sesión 1</small></label></div><div class="chk"><input type="checkbox" id="au1" value="a1" data-g="auto"><label for="au1">Puedo crear rutas con <code>@app.route</code>, con variables como <code>&lt;nombre&gt;</code> y con <code>methods</code><small>Sesión 1</small></label></div><div class="chk"><input type="checkbox" id="au2" value="a2" data-g="auto"><label for="au2">Sé la diferencia entre <code>templates/</code> y <code>static/</code> y por qué enlazo con <code>url_for</code><small>Sesión 1</small></label></div><div class="chk"><input type="checkbox" id="au3" value="a3" data-g="auto"><label for="au3">Sé por qué Jinja <strong>escapa</strong> el HTML y qué ataque evita (XSS)<small>Sesión 1</small></label></div><div class="chk"><input type="checkbox" id="au4" value="a4" data-g="auto"><label for="au4">Mi <code>app.py</code> sirve mis <strong>5 páginas</strong> con su CSS y su JavaScript<small>Sesión 1</small></label></div><div class="chk"><input type="checkbox" id="au5" value="a5" data-g="auto"><label for="au5">Puedo leer JSON con <code>get_json(silent=True)</code> y responder con <code>jsonify</code> y el estado correcto (<code>201</code> o <code>400</code>)<small>Sesión 2</small></label></div><div class="chk"><input type="checkbox" id="au6" value="a6" data-g="auto"><label for="au6">Sé por qué el servidor <strong>valida</strong> aunque el navegador ya validó (lista de permitidos, <code>strip</code>, largo máximo)<small>Sesión 2</small></label></div><div class="chk"><input type="checkbox" id="au7" value="a7" data-g="auto"><label for="au7">Mi app muestra un <strong>404 amable</strong> y no usa <code>debug=True</code><small>Sesión 2</small></label></div><p style="margin-top:12px"><button type="button" class="btn ghost" id="reset-checks">Limpiar mis marcas</button></p></div><div class="next"><span class="ico" aria-hidden="true">➡️</span><div><strong>Siguiente semana:</strong> conectar el navegador con el servidor. Conserva tu carpeta del proyecto: tu <code>app.py</code>, tus carpetas <code>templates/</code> y <code>static/</code> y tus 5 páginas son la base.</div></div></div></dialog>
+<dialog id="d-infografia" aria-label="🖼️ Infografía de la semana 6"><div class="g-top"><h2>🖼️ Infografía de la semana 6</h2><button type="button" class="icon-btn" data-dclose aria-label="Cerrar">✕</button></div><div class="d-body"><p style="color:var(--muted)">Es la infografía guía de la solución del reto R6.1: cómo viaja una petición, las partes A, B y C de tu <code>app.py</code> y las reglas de seguridad. Creada con NotebookLM a partir del cuaderno de Colab de la semana 6.</p><img src="semana-6-infografia.jpg" alt="Infografía horizontal de la semana 6: «Guía de Solución: Reto R6.1 Flask en Colab». Cuatro zonas: 1) peticiones GET y POST con los códigos de estado 200, 201, 400, 404 y 405; 2) estructura del reto, parte A con 5 rutas, templates, render_template y static, parte B con la API de registros que valida JSON y responde 201 o 400, parte C con la página 404 amable y errorhandler; 3) seguridad en el servidor: validar siempre y desactivar el modo debug; 4) errores frecuentes y reparto de 10 puntos, 9.0 del reto autoverificado y 1.0 de participación."><p><a class="btn" href="semana-6-infografia.jpg" download style="display:inline-block;text-decoration:none">⬇️ Descargar la infografía</a></p></div></dialog>
+<dialog id="d-glosario" aria-label="🔤 Glosario de la semana"><div class="g-top"><h2>🔤 Glosario de la semana</h2><button type="button" class="icon-btn" data-dclose aria-label="Cerrar">✕</button></div><div class="d-body"><label class="sr-only" for="q">Buscar en el glosario</label><input id="q" class="search" type="search" placeholder="Buscar un término…"><ul class="gloss" id="gloss"><li><b>Servidor</b><span>Programa que está esperando peticiones y responde. En esta semana, tu <code>app.py</code> con Flask.</span></li><li><b>Petición (request) y respuesta (response)</b><span>La petición es lo que pide el navegador (una dirección y un método); la respuesta trae el contenido y un código de estado.</span></li><li><b>Ruta</b><span>La parte de la dirección que sigue al puerto: <code>/inventario</code>. Se registra con <code>@app.route("/inventario")</code>.</span></li><li><b>GET y POST</b><span>GET <strong>pide</strong> algo (abrir una página); POST <strong>envía</strong> datos (mandar un formulario).</span></li><li><b>Código de estado</b><span>Número de la respuesta: 200 OK, 201 Creado, 400 Petición incorrecta, 404 No encontrado, 405 Método no permitido, 500 Error del servidor.</span></li><li><b>Flask</b><span>Microframework de Python para escribir servidores web con muy poco código.</span></li><li><b>Decorador <code>@app.route</code></b><span>El <code>@</code> de Python: registra la función de abajo como la respuesta de esa dirección.</span></li><li><b>Variable en la ruta</b><span>Parte de la dirección que cambia: en <code>/precio/&lt;producto&gt;</code>, lo que venga después de <code>/precio/</code> llega a la función.</span></li><li><b><code>test_client()</code></b><span>Un navegador de pruebas: hace peticiones a tu app sin abrir ningún servidor. Lo usa el autoverificador.</span></li><li><b><code>render_template</code></b><span>Entrega una página de la carpeta <code>templates/</code> después de procesarla con Jinja.</span></li><li><b><code>templates/</code></b><span>Carpeta con las páginas HTML que Flask procesa.</span></li><li><b><code>static/</code></b><span>Carpeta con los archivos que se entregan tal cual (CSS, JavaScript, imágenes) bajo la ruta <code>/static/…</code>.</span></li><li><b><code>url_for</code></b><span>Escribe por ti la dirección correcta: <code>url_for("static", filename="estilos.css")</code> da <code>/static/estilos.css</code>.</span></li><li><b>Jinja</b><span>Lenguaje de las plantillas: <code>{{ variable }}</code> inserta un valor y <code>{% for %}</code> repite un bloque.</span></li><li><b>Autoescape</b><span>Jinja convierte <code>&lt;</code> y <code>&gt;</code> de los datos en texto visible, para que no se ejecuten (evita XSS).</span></li><li><b>XSS</b><span>Ataque en el que un dato malicioso se ejecuta en la página. OWASP Top 10 A03 Inyección.</span></li><li><b>JSON</b><span>Formato de texto para datos. <code>request.get_json()</code> lo lee y <code>jsonify()</code> lo devuelve.</span></li><li><b>API</b><span>Conjunto de direcciones que devuelven <strong>datos</strong> (JSON) en lugar de páginas. Ejemplo: <code>/api/registros/producto</code>.</span></li><li><b>Validar en el servidor</b><span>Volver a revisar todo lo que llega, aunque el navegador ya lo haya revisado, porque el navegador se puede saltar.</span></li><li><b>Lista de permitidos (allowlist)</b><span>Aceptar solo lo que cumple una regla estricta, por ejemplo <code>^[a-z0-9_]{1,40}$</code> para el nombre del tipo.</span></li><li><b><code>abort(404)</code></b><span>Detiene la petición y responde «no existe» desde cualquier parte del código.</span></li><li><b><code>errorhandler</code></b><span>Decide qué página ve la persona cuando ocurre un error, por ejemplo un 404 amable.</span></li><li><b><code>debug=True</code></b><span>Modo de desarrollo que permite ejecutar código desde el navegador. <strong>Nunca</strong> en una app pública (OWASP A05).</span></li><li><b>Puerto</b><span>La «ventanilla» del servidor: en <code>127.0.0.1:5000</code>, el puerto es 5000.</span></li></ul></div></dialog>
+<dialog id="d-fuentes" aria-label="📚 Documentación y fuentes"><div class="g-top"><h2>📚 Documentación y fuentes</h2><button type="button" class="icon-btn" data-dclose aria-label="Cerrar">✕</button></div><div class="d-body"><div class="panel tbl-wrap"><table><thead><tr><th>Fuente</th><th>Tema</th><th>Sesión</th></tr></thead><tbody><tr><td>DGETI. Programa de estudios de Programación (2023)</td><td>Módulo IV, Submódulo 1: construcción de aplicaciones web</td><td>Toda la semana</td></tr><tr><td>Planeación didáctica del Submódulo 1: Construye aplicaciones web</td><td>Secuencia de la semana 6: Flask en Colab</td><td>Toda la semana</td></tr><tr><td><a href="https://flask.palletsprojects.com/es/stable/quickstart/" target="_blank" rel="noopener">Flask. Inicio rápido</a></td><td>Rutas, variables, métodos, <code>render_template</code>, <code>abort</code>, errores y archivos estáticos</td><td>1 · 2</td></tr><tr><td><a href="https://flask.palletsprojects.com/es/stable/tutorial/" target="_blank" rel="noopener">Flask. Tutorial</a></td><td>Estructura de una aplicación: plantillas, <code>static/</code> y <code>url_for</code></td><td>1</td></tr><tr><td><a href="https://developer.mozilla.org/es/docs/Web/HTTP/Overview" target="_blank" rel="noopener">MDN. Descripción general de HTTP</a></td><td>Peticiones, respuestas y métodos GET y POST</td><td>1</td></tr><tr><td><a href="https://developer.mozilla.org/es/docs/Web/HTTP/Status" target="_blank" rel="noopener">MDN. Códigos de estado de respuesta HTTP</a></td><td>200, 201, 400, 404, 405 y 500</td><td>1 · 2</td></tr><tr><td><a href="https://owasp.org/Top10/es/" target="_blank" rel="noopener">OWASP. Top 10 (A01, A03 y A05)</a></td><td>Control de acceso, inyección (XSS) y configuración incorrecta (<code>debug=True</code>)</td><td>1 · 2</td></tr><tr><td><a href="https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP. Input Validation Cheat Sheet</a></td><td>La validación del navegador no protege el sistema; la que cuenta es la del servidor</td><td>2</td></tr><tr><td><a href="https://www.nngroup.com/articles/ten-usability-heuristics/" target="_blank" rel="noopener">NN/G. 10 heurísticas de usabilidad</a></td><td>#5 prevención de errores y #9 ayudar a reconocer y corregir errores</td><td>2</td></tr><tr><td><a href="https://research.google.com/colaboratory/faq.html?hl=es" target="_blank" rel="noopener">Google Colab. Preguntas frecuentes</a></td><td>Cómo funciona el entorno donde se enciende tu servidor</td><td>1</td></tr></tbody></table><p style="margin-top:10px;color:var(--muted);font-size:.92rem">Fuentes del cuaderno «ERP_S6_flask_servidor» usadas en esta semana.</p></div></div></dialog>
+<template id="guia-1"><section><h3>🎯 Objetivo de la sesión</h3><p>Explicar cómo viaja una <strong>petición</strong> y su <strong>respuesta</strong>, crear <strong>rutas</strong> en Flask y servir tus páginas con <strong>plantillas</strong> y <strong>archivos estáticos</strong>. Al terminar tendrás la <strong>parte A</strong> de tu <code>app.py</code> funcionando. El reto <strong>R6.1</strong> se califica una sola vez, al final de la sesión 2.</p></section><section><h3>📌 Antes de empezar</h3><ul><li>Ejecuta la <strong>CELDA 0</strong> y escribe tu nombre completo en <code>ALUMNO</code>. Elige tu grupo.</li><li>Ten a mano tus <strong>5 páginas</strong> (semana 3), tu <code>estilos.css</code> (semana 4) y tu <code>app.js</code> (semana 5). Esta semana <strong>no se crean páginas nuevas</strong>.</li><li>Ejecuta el <strong>Paso 0</strong> (<code>migrar_a_flask()</code>): copia tus páginas a <code>templates/</code>, tu CSS y tu JS a <code>static/</code> y arregla los enlaces.</li></ul></section><section><h3>🧭 Paso a paso (50 min)</h3><ol><li><strong>Predice (5 min):</strong> una predicción con una ruta y su 404. Ejecuta la celda para comparar.</li><li><strong>Explicación y mini demos (15 min):</strong> de archivos a un servidor (4), tu primer Flask con <code>test_client</code> (4), <code>templates/</code>, <code>static/</code>, <code>url_for</code> y Jinja (5), servidor real y por qué no <code>debug=True</code> (2). Ejecuta cada demo y cambia valores.</li><li><strong>Práctica guiada (10 min):</strong> la tienda de Don Beto con rutas, 404 y plantilla. <strong>Cambian de rol</strong> a la mitad.</li><li><strong>Reto R6.1 (15 min):</strong> parte A en tu <code>app.py</code>. Enciende tu ERP con <code>encender_erp()</code> y termina con el punto de control, que no suma puntos.</li><li><strong>Cierre (5 min):</strong> <code>calificacion()</code> y <code>ticket_salida("6.1", …)</code>.</li></ol></section><section><h3>🧩 Retos y pistas</h3><div class="callout"><strong>Cómo usar las pistas:</strong> primero inténtalo con tu pareja. Si te atoras, abre <em>una</em> pista a la vez, en orden. Las pistas te acercan a la solución, pero no la escriben por ti.</div><article class="reto"><header><h4>Predice 1 · ¿Qué imprime?</h4><span class="tag">Calentamiento</span></header><p class="intro">Código: una ruta <code>/hola/&lt;nombre&gt;</code> que devuelve <code>"Hola, " + nombre.upper() + "!"</code>. Después <code>c.get("/hola/beto")</code> y <code>c.get("/adios")</code>; se imprimen el estado y el texto de la primera, y el estado de la segunda.</p><details class="pista p1"><summary>💡 Pista 1 · Piensa</summary><div>Hay <strong>dos</strong> <code>print</code>. El primero imprime el <strong>estado</strong> y el <strong>texto</strong> de <code>/hola/beto</code>; el segundo, solo el estado de <code>/adios</code>. ¿Existe esa ruta?</div></details><details class="pista p2"><summary>🔧 Pista 2 · Estructura</summary><div><code>nombre</code> vale <code>"beto"</code> y <code>.upper()</code> lo pasa a mayúsculas. Una ruta que no se registró responde <strong>404</strong>. Imprime primero el estado y luego el texto, separados por un espacio.</div></details><details class="pista p3"><summary>🧪 Pista 3 · Casi resuelto</summary><div>Escribe en <code>MI_PREDICCION</code>: <code>200 Hola, BETO! 404</code>. Recuerda que los saltos de línea no importan: se comparan las palabras.</div></details></article><article class="reto"><header><h4>Práctica 1 · La tienda de Don Beto</h4><span class="tag">🟢 Guiado · sin puntos</span></header><p class="intro">Completa las tres rutas de <code>app_beto</code>: <code>/</code> devuelve un título, <code>/producto/&lt;clave&gt;</code> muestra el nombre y el precio (o <strong>404</strong> si no existe) y <code>/productos</code> dibuja una lista con <strong>Jinja</strong>.</p><details class="pista p1"><summary>💡 Pista 1 · Piensa</summary><div>Cada ruta sigue el mismo patrón: <strong>dirección → función → respuesta</strong>. Haz una, ejecuta la celda de abajo y mira cuántas pruebas pasan.</div></details><details class="pista p2"><summary>🔧 Pista 2 · Estructura</summary><div>Para el 404 usa <code>abort(404)</code> cuando la clave <strong>no</strong> esté en <code>PRODUCTOS</code>. En la plantilla, dentro del <code>for</code> escribe un <code>&lt;li&gt;</code> con <code>{{ p[0] }}</code>. Devuelve <code>render_template_string(PLANTILLA, productos=PRODUCTOS)</code>.</div></details><details class="pista p3"><summary>🧪 Pista 3 · Casi resuelto</summary><div><pre><code>@app_beto.route('/')
+def inicio():
+    return '&lt;h1&gt;Tienda de Don Beto&lt;/h1&gt;'
+
+@app_beto.route('/producto/&lt;clave&gt;')
+def producto(clave):
+    if clave not in PRODUCTOS:
+        abort(404)
+    nombre, precio = PRODUCTOS[clave]
+    return f'{nombre} · ${precio}'
+
+# en la plantilla, dentro del for:
+#   &lt;li&gt;{{ p[0] }} · ${{ p[1] }}&lt;/li&gt;
+@app_beto.route('/productos')
+def productos():
+    return render_template_string(PLANTILLA, productos=PRODUCTOS)</code></pre></div></details></article><article class="reto"><header><h4>R6.1 · Parte A: las 5 páginas de tu ERP en rutas</h4><span class="tag">🔵 ERP · parte del reto</span></header><p class="intro">Reemplaza cada <code>TODO</code>: una ruta por página con <code>render_template</code>. La de <code>/</code> ya está hecha; escribe <code>/inventario</code>, <code>/ventas</code>, <code>/clientes</code> y <code>/formularios</code>.</p><details class="pista p1"><summary>💡 Pista 1 · Piensa</summary><div>Tres pasos: ① importar Flask y crear <code>app = Flask(__name__)</code> (ya está) ② <strong>una ruta por página</strong>, cada una con <strong>su propia</strong> función ③ encender el servidor y ver tu ERP con diseño. Si no ves diseño, revisa que el Paso 0 haya corrido.</div></details><details class="pista p2"><summary>🔧 Pista 2 · Estructura</summary><div>El patrón es: <code>@app.route("/ruta")</code>, luego <code>def nombre():</code> y <code>return render_template("pagina.html")</code>. El nombre de la función <strong>no</strong> puede repetirse. Después ejecuta <code>encender_erp()</code> y <code>abrir(5000, "/")</code>.</div></details><details class="pista p3"><summary>🧪 Pista 3 · Casi resuelto</summary><div><pre><code>@app.route("/inventario")
+def inventario():
+    return render_template("inventario.html")
+
+# …repite el patrón para /ventas, /clientes y /formularios
+# (cada una con su propia función y su propia plantilla)</code></pre></div></details></article></section><section><h3>⚠️ Errores comunes</h3><ul class="warn"><li>No ejecutar <code>migrar_a_flask()</code>: Flask responde 500 con <code>TemplateNotFound</code> porque <code>templates/</code> está vacía.</li><li>Dos funciones con el mismo nombre: cada ruta necesita su <strong>propia</strong> función.</li><li>Escribir la ruta sin la <code>/</code> inicial (<code>"inventario"</code> en lugar de <code>"/inventario"</code>).</li><li>Dejar <code>href="estilos.css"</code> sin <code>url_for</code>: el navegador pide <code>/estilos.css</code>, Flask responde 404 y la página pierde su diseño.</li><li>Editar los <strong>originales</strong> y no las copias de <code>templates/</code>: si cambias tus páginas, vuelve a ejecutar <code>migrar_a_flask()</code>.</li><li>Dejar los comentarios <code>TODO</code>: bloquean los puntos del reto.</li></ul></section><section><h3>✅ ¿Cómo sé que terminé?</h3><ul class="ok"><li>El punto de control de la parte A está en ✅ (meta: 75 % o más; en la sesión 2 sus pruebas cuentan para el reto).</li><li><code>encender_erp()</code> y <code>abrir(5000, "/")</code> muestran tu página de inicio <strong>con su diseño</strong>, y <code>/inventario</code> también.</li><li>Puedes explicar con tus palabras qué hace una ruta y por qué <code>static/</code> es otra carpeta.</li><li>Registraste tu ticket de salida con <code>ticket_salida("6.1", …)</code>.</li></ul></section><section><h3>🎟️ Tu ticket de salida</h3><p>Con <code>ticket_salida("6.1", APRENDI, ME_BLOQUEO)</code> anota qué aprendiste y qué te bloqueó. Tu profesor lee algunos bloqueos en voz alta y los resuelve al inicio de la sesión 2.</p></section><div class="g-nav"><span></span><button type="button" class="btn ghost" data-gnav="2">Sesión 2 →</button></div></template>
+<template id="guia-2"><section><h3>🎯 Objetivo de la sesión</h3><p>Enviar datos con <strong>POST</strong> y <strong>JSON</strong>, <strong>validar en el servidor</strong>, responder con el <strong>código de estado correcto</strong> y mostrar un <strong>404 amable</strong>. Al terminar tendrás las <strong>tres partes</strong> de tu <code>app.py</code> y calificarás el <strong>Reto R6.1 (9.0 pts)</strong>; la participación suma 1.0 más.</p></section><section><h3>📌 Antes de empezar</h3><ul><li>Tu <code>app.py</code> ya debe tener la <strong>parte A</strong> y tu ERP debe verse con su diseño al ejecutar <code>encender_erp()</code>. Si no, corrígelo primero con el punto de control.</li><li>Los puntos de control no suman; el autoverificador <strong>final</strong> es el que califica todo el reto.</li><li>Tus datos de prueba se guardan en la carpeta <code>datos/</code> de tu proyecto.</li></ul></section><section><h3>🧭 Paso a paso (50 min)</h3><ol><li><strong>Predice (5 min):</strong> repaso rápido de la sesión 1 y una predicción de <code>POST</code> y estados.</li><li><strong>Explicación y mini demos (12 min):</strong> <code>GET</code>/<code>POST</code>, JSON y códigos (4); «nunca confíes en el navegador» con la demo de datos basura (5); <code>errorhandler(404)</code> y túnel opcional (3).</li><li><strong>Práctica guiada (8 min):</strong> alta de clientes con validación en el servidor.</li><li><strong>Reto R6.1 (18 min):</strong> parte B (12 min) y parte C (6 min). Termina con el punto de control, que no suma puntos, y con el autoverificador del reto.</li><li><strong>Cierre (7 min):</strong> lee tus ❌, <code>calificacion()</code>, <code>ticket_salida("6.2", …)</code> y <code>boleta()</code>.</li></ol></section><section><h3>🧩 Retos y pistas</h3><div class="callout"><strong>Cómo usar las pistas:</strong> primero inténtalo con tu pareja. Si te atoras, abre <em>una</em> pista a la vez, en orden. Las pistas te acercan a la solución, pero no la escriben por ti.</div><article class="reto"><header><h4>Predice 2 · POST, JSON y estados</h4><span class="tag">Calentamiento</span></header><p class="intro">Código: una ruta <code>/sumar</code> que solo acepta <code>POST</code>. Si <code>cantidad</code> no son dígitos responde <code>400</code>; si sí, responde <code>201</code> con el total (<code>cantidad × 5</code>). Se prueba con <code>3</code> y con <code>"x"</code>, y después con <code>GET</code>.</p><details class="pista p1"><summary>💡 Pista 1 · Piensa</summary><div>Hay tres peticiones: dos <code>POST</code> (uno válido, uno no) y un <code>GET</code>. Para cada una piensa: ¿qué estado devuelve y qué datos?</div></details><details class="pista p2"><summary>🔧 Pista 2 · Estructura</summary><div>Con <code>"3"</code>: <code>3 × 5 = 15</code> y estado <strong>201</strong>. Con <code>"x"</code>: no son dígitos, estado <strong>400</strong>. El <code>GET</code> a una ruta que solo acepta <code>POST</code> responde <strong>405</strong>.</div></details><details class="pista p3"><summary>🧪 Pista 3 · Casi resuelto</summary><div>Escribe <code>201 {'total': 15} 400 {'error': 'no'} 405</code>. Observa que los diccionarios se imprimen con comillas simples.</div></details></article><article class="reto"><header><h4>Práctica 2 · Alta de clientes de Don Beto</h4><span class="tag">🟢 Guiado · sin puntos</span></header><p class="intro">Completa <code>/clientes</code>: <code>GET</code> devuelve la lista; <code>POST</code> lee el JSON, <strong>valida en el servidor</strong> (nombre de al menos 2 letras, teléfono de 10 dígitos) y responde <code>400</code> con errores o <code>201</code> si lo guarda.</p><details class="pista p1"><summary>💡 Pista 1 · Piensa</summary><div>Orden: ① <code>GET</code> ② leer el JSON con <code>silent=True</code> ③ revisar cada campo y llenar <code>errores</code> ④ si hay errores, <code>400</code> ⑤ si no, guardar y <code>201</code>. Si el cuerpo no es un diccionario, también es <code>400</code>.</div></details><details class="pista p2"><summary>🔧 Pista 2 · Estructura</summary><div><code>nombre = str(cuerpo.get("nombre", "")).strip()</code> y comprueba <code>len(nombre) &gt;= 2</code>. Para el teléfono usa <code>telefono.isdigit() and len(telefono) == 10</code>. Cada error es un mensaje en español dentro de la lista.</div></details><details class="pista p3"><summary>🧪 Pista 3 · Casi resuelto</summary><div><pre><code>if request.method == 'GET':
+    return jsonify(clientes=CLIENTES)
+
+cuerpo = request.get_json(silent=True)
+errores = []
+if not isinstance(cuerpo, dict):
+    return jsonify(ok=False, errores=['Envía un objeto JSON.']), 400
+nombre = str(cuerpo.get('nombre', '')).strip()
+telefono = str(cuerpo.get('telefono', '')).strip()
+if len(nombre) &lt; 2:
+    errores.append('El nombre debe tener al menos 2 letras.')
+if not (telefono.isdigit() and len(telefono) == 10):
+    errores.append('El teléfono debe tener 10 dígitos.')
+if errores:
+    return jsonify(ok=False, errores=errores), 400
+CLIENTES.append({'nombre': nombre, 'telefono': telefono})
+return jsonify(ok=True, total=len(CLIENTES)), 201</code></pre></div></details></article><article class="reto"><header><h4>R6.1 · Parte B: una API que recibe, valida y guarda</h4><span class="tag">🔵 ERP · parte del reto</span></header><p class="intro">Seis <code>TODO</code> en <code>/api/registros/&lt;tipo&gt;</code>: tipo permitido o <code>404</code>, <code>GET</code> con la lista, <code>POST</code> con JSON válido, limpiar cada campo, <code>400</code> con errores y guardar con <code>201</code>.</p><details class="pista p1"><summary>💡 Pista 1 · Piensa</summary><div>Seis pasos: ① <code>TIPO_VALIDO.fullmatch(tipo)</code> o <code>abort(404)</code> ② <code>GET</code> → <code>jsonify(registros=…)</code> ③ <code>get_json(silent=True)</code>: si no es diccionario o viene vacío, <code>400</code> ④ limpiar con <code>str(valor).strip()</code> y revisar vacío y largo ⑤ <code>400</code> con la lista de errores ⑥ guardar y <code>201</code>.</div></details><details class="pista p2"><summary>🔧 Pista 2 · Estructura</summary><div>El error de campo vacío es <code>"El campo '&lt;campo&gt;' es obligatorio."</code> y el de largo es <code>"…demasiado largo (máximo 200)."</code>. Acumula los errores en una lista <strong>antes</strong> de responder. Usa <code>leer_datos(tipo)</code> y <code>guardar_datos(tipo, lista)</code>.</div></details><details class="pista p3"><summary>🧪 Pista 3 · Casi resuelto</summary><div><pre><code>if not TIPO_VALIDO.fullmatch(tipo):
+    abort(404)
+if request.method == "GET":
+    return jsonify(registros=leer_datos(tipo))
+
+cuerpo = request.get_json(silent=True)
+if not isinstance(cuerpo, dict) or not cuerpo:
+    return jsonify(ok=False, errores=["Envía un objeto JSON con al menos un campo."]), 400
+
+limpio, errores = {}, []
+for campo, valor in cuerpo.items():
+    texto = str(valor).strip()
+    if not texto:
+        errores.append(f"El campo '{campo}' es obligatorio.")
+    elif len(texto) &gt; MAX_LARGO:
+        errores.append(f"El campo '{campo}' es demasiado largo (máximo {MAX_LARGO}).")
+    limpio[campo] = texto
+# ⑤ si hay errores → 400 con {"ok": False, "errores": errores}
+# ⑥ leer la lista, agregar «limpio», guardarla y responder 201 con {"ok": True, "total": n}</code></pre></div></details></article><article class="reto"><header><h4>R6.1 · Parte C: una página 404 amable</h4><span class="tag">🔵 ERP · parte del reto</span></header><p class="intro">Dos pasos: completa <code>templates/404.html</code> (un <code>&lt;h1&gt;</code> con «404», un párrafo amable y un enlace «Volver al inicio») y escribe el manejador <code>@app.errorhandler(404)</code>.</p><details class="pista p1"><summary>💡 Pista 1 · Piensa</summary><div>La plantilla ya enlaza tu CSS con <code>url_for</code>. Falta el contenido. El manejador recibe un parámetro <code>error</code> y debe devolver <strong>la plantilla y el código 404</strong>.</div></details><details class="pista p2"><summary>🔧 Pista 2 · Estructura</summary><div>En Flask, una función puede devolver un par <code>(respuesta, código)</code>. Si olvidas el <code>, 404</code>, la página se verá bien pero el estado será 200 y el autoverificador lo detecta.</div></details><details class="pista p3"><summary>🧪 Pista 3 · Casi resuelto</summary><div><pre><code>&lt;!-- templates/404.html, dentro de &lt;main&gt; --&gt;
+&lt;h1&gt;404 · No encontramos esa página&lt;/h1&gt;
+&lt;p&gt;La dirección que escribiste no existe en este sistema. Revisa que esté bien escrita.&lt;/p&gt;
+&lt;p&gt;&lt;a href="/"&gt;Volver al inicio&lt;/a&gt;&lt;/p&gt;
+
+# app.py
+@app.errorhandler(404)
+def no_encontrada(error):
+    return render_template("404.html"), 404</code></pre></div></details></article></section><section><h3>⚠️ Errores comunes</h3><ul class="warn"><li>Usar <code>request.get_json()</code> sin <code>silent=True</code>: si el cuerpo no es JSON, Flask responde 415 en lugar de 400.</li><li>Olvidar <code>abort(404)</code> para tipos inválidos: permitiría escribir archivos con nombres peligrosos (<code>../</code>).</li><li>Responder <code>200</code> en lugar de <code>201</code> al crear, o <code>200</code> en lugar de <code>400</code> cuando hay errores.</li><li>Comparar el largo <strong>antes</strong> de <code>strip()</code>, o guardar el valor sin limpiar.</li><li>Aceptar más métodos de los necesarios: la prueba de <code>DELETE</code> espera 405.</li><li>Devolver <code>render_template("404.html")</code> <strong>sin</strong> <code>, 404</code>: la página se ve bien, pero el estado es 200.</li><li>Dejar <code>debug=True</code> o un <code>TODO</code> en <code>app.py</code>: la revisión final lo detecta.</li></ul></section><section><h3>✅ ¿Cómo sé que terminé?</h3><ul class="ok"><li>El autoverificador del reto muestra <strong>100 %</strong> (9.00 de 9.00 pts) o tu mejor intento es alto.</li><li><code>abrir(5000, "/esto-no-existe")</code> muestra <strong>tu</strong> página 404 con tu diseño.</li><li>Ejecutaste <code>boleta()</code> con tu nombre completo y guardaste el cuaderno (<code>Ctrl + S</code>).</li><li>Entregaste el cuaderno por Classroom y registraste <code>ticket_salida("6.2", …)</code>.</li></ul></section><section><h3>🎟️ Tu ticket de salida</h3><p>Con <code>ticket_salida("6.2", APRENDI, ME_BLOQUEO)</code> anota qué aprendiste y qué te bloqueó. Después genera tu boleta y entrégala por Classroom.</p></section><div class="g-nav"><button type="button" class="btn ghost" data-gnav="1">← Sesión 1</button><span></span></div></template>
+<script>
+(function(){
+  "use strict";
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  function load(k, d){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+  function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function modalOpen(){ return !!document.querySelector('dialog[open]'); }
+
+  /* ---------- Ventana emergente (cursor, foco o toque) ---------- */
+  var pop = $('#pop'), current = null, pinned = false, hideT = null, shownAt = 0;
+  function fill(btn){
+    var tip = btn.parentElement.querySelector('.tip');
+    if(!tip) return false;
+    pop.innerHTML = tip.innerHTML;
+    var c = getComputedStyle(btn).getPropertyValue('--c').trim();
+    pop.style.setProperty('--pc', (c && c !== '#fff') ? c : '#2f6fd6');
+    return true;
+  }
+  function place(btn){
+    var r = btn.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight, m = 10;
+    var left = Math.max(m, Math.min(r.left + r.width/2 - pw/2, window.innerWidth - pw - m));
+    var below = window.innerHeight - r.bottom - m, above = r.top - m, top;
+    if(ph <= below) top = r.bottom + 10;
+    else if(ph <= above) top = r.top - ph - 10;
+    else top = below >= above ? Math.max(m, r.bottom + 10) : Math.max(m, r.top - ph - 10);
+    pop.style.left = left + 'px'; pop.style.top = top + 'px';
+  }
+  function show(btn){
+    clearTimeout(hideT);
+    if(current && current !== btn) current.setAttribute('aria-expanded', 'false');
+    if(!fill(btn)) return;
+    current = btn; btn.setAttribute('aria-expanded', 'true');
+    pop.style.visibility = 'hidden'; pop.classList.add('show'); pop.scrollTop = 0;
+    place(btn); pop.style.visibility = ''; shownAt = Date.now();
+  }
+  function hide(){
+    clearTimeout(hideT);
+    pop.classList.remove('show'); pinned = false;
+    if(current){ current.setAttribute('aria-expanded', 'false'); current = null; }
+  }
+  function hideSoon(){ clearTimeout(hideT); if(pinned) return; hideT = setTimeout(hide, 220); }
+  function hb(e){ return e.target.closest && e.target.closest('.hot-btn'); }
+
+  document.addEventListener('mouseover', function(e){
+    var b = hb(e);
+    if(b){ if(!pinned && !modalOpen()) show(b); }
+    else if(pop.contains(e.target)){ clearTimeout(hideT); }
+  });
+  document.addEventListener('mouseout', function(e){
+    if(hb(e) || (pop.contains(e.target) && !pop.contains(e.relatedTarget))) hideSoon();
+  });
+  document.addEventListener('focusin', function(e){ var b = hb(e); if(b && !pinned && !modalOpen()) show(b); });
+  document.addEventListener('focusout', function(e){ var b = hb(e); if(b && !pinned) hideSoon(); });
+
+  /* ---------- Visor fijo dentro de cada columna ---------- */
+  function buildViewer(card){
+    var v = $('.viewer', card);
+    if(v.getAttribute('data-ready')) return v;
+    var panels = $('.v-panels', v), nav = $('.v-nav', v);
+    $$('.hot', card).forEach(function(h, k){
+      var btn = $('.hot-btn', h), tip = $('.tip', h);
+      var blk = h.closest('.blk');
+      var p = document.createElement('div');
+      p.className = 'v-p'; p.hidden = true; p.setAttribute('data-b', blk ? blk.getAttribute('data-b') : '');
+      p.innerHTML = tip.innerHTML;
+      panels.appendChild(p);
+      var n = document.createElement('button');
+      n.type = 'button'; n.className = 'vn';
+      n.setAttribute('aria-label', $('.hot-l', h).textContent);
+      n.title = $('.hot-l', h).textContent;
+      n.innerHTML = btn.innerHTML;
+      n.addEventListener('click', function(){ pick(card, k); });
+      nav.appendChild(n);
+    });
+    nav.addEventListener('keydown', function(e){
+      var bs = $$('.vn', nav), i = bs.indexOf(document.activeElement);
+      if(e.key === 'ArrowRight' && i < bs.length - 1){ bs[i + 1].focus(); pick(card, i + 1); e.preventDefault(); }
+      if(e.key === 'ArrowLeft' && i > 0){ bs[i - 1].focus(); pick(card, i - 1); e.preventDefault(); }
+    });
+    $('.v-close', v).addEventListener('click', function(){ closeViewer(card, true); });
+    v.setAttribute('data-ready', '1');
+    return v;
+  }
+  function pick(card, k){
+    var v = $('.viewer', card), ps = $$('.v-p', v), ns = $$('.vn', v);
+    ps.forEach(function(p, i){ p.hidden = i !== k; });
+    ns.forEach(function(n, i){ if(i === k) n.setAttribute('aria-current', 'true'); else n.removeAttribute('aria-current'); });
+    $('.v-t', v).textContent = ps[k].getAttribute('data-b');
+    $('.v-panels', v).scrollTop = 0;
+    card.setAttribute('data-k', k);
+  }
+  function openViewer(card, k){
+    var v = buildViewer(card);
+    v.hidden = false; pick(card, k);
+    var ns = $$('.vn', v); if(ns[k]) ns[k].focus({preventScroll: true});
+  }
+  function closeViewer(card, focusBack){
+    var v = $('.viewer', card); if(!v || v.hidden) return;
+    var k = parseInt(card.getAttribute('data-k') || '0', 10);
+    v.hidden = true;
+    if(focusBack){ var b = $$('.hot-btn', card)[k]; if(b) b.focus({preventScroll: true}); }
+  }
+
+  document.addEventListener('click', function(e){
+    var b = hb(e);
+    if(b){
+      var card = b.closest('.card');
+      if(card){ hide(); openViewer(card, $$('.hot-btn', card).indexOf(b)); return; }
+      if(pinned && current === b){ hide(); } else { pinned = true; show(b); }
+      return;
+    }
+    var more = e.target.closest && e.target.closest('#pop [data-open]');
+    if(more){ var n = more.getAttribute('data-open'); hide(); openGuia(parseInt(n, 10)); return; }
+    if(!pop.contains(e.target)) hide();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape' || modalOpen()) return;
+    if(pop.classList.contains('show')){ var c = current; hide(); if(c) c.focus({preventScroll: true}); return; }
+    var card = document.activeElement && document.activeElement.closest && document.activeElement.closest('.card');
+    if(card) closeViewer(card, true);
+  });
+  document.addEventListener('scroll', function(e){ if(!pop.contains(e.target) && !e.target.closest && Date.now() - shownAt > 300) hide(); else if(!pop.contains(e.target) && e.target.nodeType === 1 && !e.target.closest('.v-panels') && Date.now() - shownAt > 300) hide(); }, true);
+  window.addEventListener('resize', hide);
+
+  /* ---------- Guía completa de cada sesión ---------- */
+  var dlg = $('#guia'), body = $('#g-body'), total = $$('template[id^="guia-"]').length, actual = 0, lastFocus = null;
+  function openGuia(n){
+    var t = $('#guia-' + n);
+    if(!t || !dlg) return;
+    hide();
+    if(!dlg.open){ lastFocus = document.activeElement; dlg.showModal(); }
+    actual = n;
+    body.innerHTML = '';
+    body.appendChild(t.content.cloneNode(true));
+    var card = $('#sesion-' + n);
+    dlg.style.setProperty('--c', 'var(--c' + n + ')');
+    $('#g-title').textContent = 'Sesión ' + n + ' · ' + (card ? card.getAttribute('data-titulo') : '');
+    $('#g-prev').disabled = n <= 1; $('#g-next').disabled = n >= total;
+    body.scrollTop = 0;
+    try{ history.replaceState(null, '', '#guia-' + n); }catch(e){}
+  }
+  function closeGuia(){ if(dlg && dlg.open) dlg.close(); }
+  if(dlg){
+    dlg.addEventListener('close', function(){
+      try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+      if(lastFocus && lastFocus.focus) lastFocus.focus({preventScroll: true});
+    });
+    dlg.addEventListener('click', function(e){ if(e.target === dlg) closeGuia(); });
+    $('#g-close').addEventListener('click', closeGuia);
+    $('#g-prev').addEventListener('click', function(){ openGuia(actual - 1); });
+    $('#g-next').addEventListener('click', function(){ openGuia(actual + 1); });
+    $('#g-collapse').addEventListener('click', function(){ $$('details.pista', body).forEach(function(d){ d.open = false; }); });
+  }
+  document.addEventListener('click', function(e){
+    var o = e.target.closest && e.target.closest('[data-open]');
+    if(o && !o.closest('#pop')) openGuia(parseInt(o.getAttribute('data-open'), 10));
+    var gn = e.target.closest && e.target.closest('[data-gnav]');
+    if(gn) openGuia(parseInt(gn.getAttribute('data-gnav'), 10));
+  });
+  if(/^#guia-(\d)$/.test(location.hash)) openGuia(parseInt(RegExp.$1, 10));
+
+  /* ---------- Otras ventanas: avance, glosario, fuentes ---------- */
+  $$('[data-dlg]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var d = document.getElementById(b.getAttribute('data-dlg')); if(!d) return;
+      hide(); lastFocus = b; d.showModal();
+    });
+  });
+  $$('dialog').forEach(function(d){
+    d.addEventListener('click', function(e){ if(e.target === d) d.close(); });
+    $$('[data-dclose]', d).forEach(function(x){ x.addEventListener('click', function(){ d.close(); }); });
+    if(d.id !== 'guia') d.addEventListener('close', function(){ if(lastFocus && lastFocus.focus) lastFocus.focus({preventScroll: true}); });
+  });
+
+  /* ---------- Cotejo y autoevaluación (se guardan en este navegador) ---------- */
+  function bindChecks(group, key, onChange){
+    var boxes = $$('input[data-g="' + group + '"]'), st = load(key, {});
+    boxes.forEach(function(b){
+      b.checked = !!st[b.value];
+      b.addEventListener('change', function(){ st[b.value] = b.checked; save(key, st); onChange(); });
+    });
+    onChange();
+  }
+  bindChecks('cot', 'erp_s6_cotejo_v1', function(){
+    var pts = 0;
+    $$('input[data-g="cot"]').forEach(function(b){ if(b.checked) pts += parseFloat(b.getAttribute('data-p')); });
+    $('#cot-pts').textContent = (Math.round(pts * 100) / 100).toString();
+    $('#cot-bar').style.width = (pts * 10) + '%';
+  });
+  bindChecks('auto', 'erp_s6_auto_v1', function(){
+    var n = $$('input[data-g="auto"]').filter(function(b){ return b.checked; }).length;
+    $('#auto-n').textContent = n; $('#auto-bar').style.width = (n * 100 / 8) + '%';
+  });
+  var rst = $('#reset-checks');
+  if(rst) rst.addEventListener('click', function(){
+    $$('input[data-g]').forEach(function(b){ b.checked = false; b.dispatchEvent(new Event('change')); });
+  });
+
+  /* ---------- Glosario: filtro ---------- */
+  var q = $('#q');
+  if(q) q.addEventListener('input', function(){
+    var t = q.value.trim().toLowerCase();
+    $$('#gloss li').forEach(function(li){ li.hidden = t && li.textContent.toLowerCase().indexOf(t) === -1; });
+  });
+
+  /* ---------- Cascada y herramientas ---------- */
+  var inf = $('#infog');
+  var rp = $('#replay');
+  if(rp) rp.addEventListener('click', function(){
+    hide(); $$('.card').forEach(function(c){ closeViewer(c, false); });
+    inf.classList.remove('cascade'); void inf.offsetWidth; inf.classList.add('cascade');
+    window.scrollTo({top: 0});
+  });
+  var home = $('#home'); if(home && /^https?:$/.test(location.protocol)) home.hidden = false;
+  var pr = $('#btn-print'); if(pr) pr.addEventListener('click', function(){ window.print(); });
+})();
+
+</script>
+</body>
+</html>
